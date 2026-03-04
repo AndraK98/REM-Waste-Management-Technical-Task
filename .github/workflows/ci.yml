@@ -1,0 +1,70 @@
+name: CI — Lint, Build & E2E Tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # ── Server ──
+      - name: Install server dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Type-check server
+        working-directory: server
+        run: npx tsc --noEmit
+
+      # ── UI ──
+      - name: Install UI dependencies
+        working-directory: ui
+        run: npm ci
+
+      - name: Type-check UI
+        working-directory: ui
+        run: npx tsc --noEmit
+
+      - name: Build UI
+        working-directory: ui
+        run: npm run build
+
+      # ── E2E Tests ──
+      - name: Install automation dependencies
+        working-directory: automation
+        run: npm ci
+
+      - name: Install Playwright browsers
+        working-directory: automation
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E tests
+        working-directory: automation
+        run: npx playwright test tests/general-booking.spec.ts tests/heavy-waste.spec.ts --reporter=list
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: automation/playwright-report/
+          retention-days: 14
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: automation/test-results/
+          retention-days: 14

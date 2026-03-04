@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+server/dist/
+ui/dist/
+.vite/
+
+# Playwright
+automation/test-results/
+automation/playwright-report/
+automation/blob-report/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.local
+
+# Assessment PDFs (private)
+QA ENGINEER JOB DESCRIPTION.pdf
+QA_Assessment_Booking_Flow_AI_Checkable_RealWorld.pdf
